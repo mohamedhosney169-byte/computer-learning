@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>تعلّم الحاسب — بيئة تعلّم رقمية للمرحلة الثانوية</title>
+<meta name="description" content="ثلاثة دروس تفاعلية في الحاسب: المتغيرات، الشروط، الحلقات. تعمل بدون إنترنت ولا تسجيل." />
+<style>
+/* ===== الألوان والأساسيات ===== */
+:root{
+  --bg:#f5f8f7; --card:#ffffff; --ink:#10241f; --muted:#5d7370; --line:#e3ebe9;
+  --brand:#0d7a6f; --brand-dark:#0a5c54; --brand-soft:#e6f4f1;
+  --accent:#c2410c; --accent-soft:#fff2e8;
+  --ok:#15803d; --ok-soft:#e9f7ee; --bad:#b91c1c; --bad-soft:#fdeaea;
+  --radius:16px; --shadow:0 1px 2px rgba(16,36,31,.06), 0 10px 28px -16px rgba(16,36,31,.28);
+  --font:"Segoe UI", Tahoma, system-ui, -apple-system, "Noto Naskh Arabic", Arial, sans-serif;
+  --mono:ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font);
+  line-height:1.75; font-size:17px; -webkit-text-size-adjust:100%;
+}
+a{color:var(--brand); text-decoration:none}
+a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.4; margin:0 0 .5rem}
+p{margin:0 0 .9rem}
+.wrap{max-width:900px; margin:0 auto; padding:0 18px}
+.skip{position:absolute; right:-9999px}
+.skip:focus{right:8px; top:8px; background:#fff; padding:8px; z-index:9}
+
+/* ===== الشريط العلوي ===== */
+.top{background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5}
+.top-in{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 18px; max-width:900px; margin:0 auto}
+.brand{display:flex; align-items:center; gap:10px; color:var(--ink)}
+.brand:hover{text-decoration:none}
+.brand-mark{display:grid; place-items:center; width:38px; height:38px; border-radius:11px;
+  background:var(--brand); color:#fff; font-family:var(--mono); font-size:14px; font-weight:700}
+.brand strong{display:block; font-size:17px}
+.brand small{display:block; color:var(--muted); font-size:12px; margin-top:-3px}
+.top-nav{display:flex; gap:6px; flex-wrap:wrap}
+.navlink{padding:7px 12px; border-radius:10px; color:var(--muted); font-size:14px; font-weight:600}
+.navlink:hover{background:var(--brand-soft); color:var(--brand-dark); text-decoration:none}
+.navlink.active{background:var(--brand-soft); color:var(--brand-dark)}
+
+/* ===== الهيكل ===== */
+main{padding:26px 0 40px}
+.foot{border-top:1px solid var(--line); background:#fff; color:var(--muted); font-size:13px; padding:16px 0}
+.foot p{margin:0}
+
+/* ===== البطاقات ===== */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px}
+.card + .card{margin-top:16px}
+.hero{background:linear-gradient(150deg,#0d7a6f,#0a5c54 70%); color:#fff; border:0}
+.hero h1{font-size:26px; margin-bottom:6px}
+.hero p{color:#d8ece8; margin:0}
+.hero .pill{display:inline-block; background:rgba(255,255,255,.16); border-radius:999px; padding:4px 12px; font-size:13px; margin-bottom:10px}
+
+/* ===== شريط التقدّم ===== */
+.bar{height:10px; background:#e9efee; border-radius:999px; overflow:hidden}
+.bar > span{display:block; height:100%; background:var(--brand); border-radius:999px; transition:width .4s ease}
+.hero .bar{background:rgba(255,255,255,.22)}
+.hero .bar > span{background:#7fe0cf}
+
+/* ===== بطاقات الدروس ===== */
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin-top:16px}
+.lesson-card{display:block; background:#fff; border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; color:var(--ink); box-shadow:var(--shadow); transition:transform .15s ease, border-color .15s ease}
+.lesson-card:hover{transform:translateY(-2px); border-color:#bfe0da; text-decoration:none}
+.lesson-card .ic{font-size:26px; color:var(--brand); line-height:1; display:inline-block}
+.lesson-card h3{margin:8px 0 2px; font-size:19px}
+.lesson-card p{color:var(--muted); font-size:14px; margin:0 0 12px}
+.lesson-card .meta{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted)}
+.badge{display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700}
+.badge.done{background:var(--ok-soft); color:var(--ok)}
+.badge.prog{background:var(--accent-soft); color:var(--accent)}
+.badge.new{background:#eef2f1; color:var(--muted)}
+
+/* ===== صفحة الدرس ===== */
+.lesson-head{display:flex; align-items:flex-start; gap:14px}
+.lesson-head .ic{font-size:34px; line-height:1; color:var(--brand)}
+.ic svg{width:1em; height:1em; display:block}
+.lesson-head h1{font-size:24px; margin:0}
+.lesson-head p{color:var(--muted); margin:2px 0 0}
+.crumbs{font-size:13px; color:var(--muted); margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+h2.sec{font-size:20px; margin:26px 0 10px; display:flex; align-items:center; gap:8px}
+h2.sec::before{content:""; width:6px; height:20px; background:var(--brand); border-radius:3px; display:inline-block}
+ul.clean{margin:0 0 .9rem; padding-inline-start:22px}
+ul.clean li{margin-bottom:6px}
+.note{background:var(--brand-soft); border-inline-start:4px solid var(--brand); border-radius:10px; padding:12px 14px; font-size:15px}
+.note.warn{background:var(--accent-soft); border-color:var(--accent)}
+.kbd{font-family:var(--mono); background:#eef2f1; border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:14px; direction:ltr; display:inline-block}
+code{font-family:var(--mono); background:#eef2f1; border-radius:6px; padding:1px 6px; font-size:14px;
+  direction:ltr; unicode-bidi:isolate; display:inline-block; max-width:100%}
+pre.code{margin:0; background:#0f2a26; color:#e8f5f2; border-radius:12px; padding:14px 16px; overflow:auto;
+  font-family:var(--mono); font-size:14.5px; line-height:2; direction:ltr; unicode-bidi:isolate; text-align:left}
+pre.code .line{display:block; padding:0 8px; border-radius:6px; white-space:pre-wrap}
+pre.code .line.hl{background:rgba(127,224,207,.22)}
+pre.code .ln{color:#6f8d88; margin-right:10px; font-size:12px; user-select:none}
+
+/* ===== المثال التفاعلي ===== */
+.demo{margin-top:12px}
+.demo-controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0}
+.btn{appearance:none; border:1px solid var(--brand); background:var(--brand); color:#fff; font-family:inherit;
+  font-size:15px; font-weight:700; padding:9px 16px; border-radius:11px; cursor:pointer}
+.btn:hover{background:var(--brand-dark)}
+.btn.ghost{background:#fff; color:var(--brand-dark); border-color:#c9ddd9}
+.btn.ghost:hover{background:var(--brand-soft)}
+.btn:disabled{opacity:.45; cursor:not-allowed}
+.btn.sm{font-size:13px; padding:6px 12px; border-radius:9px}
+.boxes{display:flex; flex-wrap:wrap; gap:10px; margin-top:12px}
+.varbox{min-width:130px; border:2px dashed #b9d6d0; border-radius:12px; padding:8px 12px; background:#fbfefd}
+.varbox b{display:block; font-size:13px; color:var(--muted); font-weight:700}
+.varbox span{font-family:var(--mono); font-size:22px; color:var(--brand-dark); direction:ltr; display:block}
+.varbox.flash{animation:flash .7s ease}
+@keyframes flash{0%{background:#d9f4ee}100%{background:#fbfefd}}
+.out{margin-top:10px; font-family:var(--mono); background:#0f2a26; color:#7fe0cf; border-radius:10px;
+  padding:8px 12px; min-height:42px; font-size:15px; direction:ltr; text-align:left}
+.out:empty::before{content:"(مفيش ناتج لسه)"; color:#5f7d78; font-family:var(--font); direction:rtl}
+.demotext{font-size:15px; color:var(--muted); min-height:52px; margin-top:10px}
+.cond-row{display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin-bottom:10px}
+.field{display:flex; flex-direction:column; gap:4px; font-size:14px; color:var(--muted)}
+.field input{font-family:inherit; font-size:16px; padding:8px 10px; border:1px solid var(--line); border-radius:10px; width:130px; background:#fff; color:var(--ink)}
+.chip{display:inline-block; font-family:var(--mono); font-size:13.5px; border-radius:999px; padding:3px 10px; margin:0 0 6px; direction:rtl}
+.chip.t{background:var(--ok-soft); color:var(--ok); border:1px solid #bfe6cc}
+.chip.f{background:var(--bad-soft); color:var(--bad); border:1px solid #f3c9c9}
+.loopgrid{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px}
+.pill-val{font-family:var(--mono); background:#fff; border:1px solid var(--line); border-radius:10px; padding:6px 12px; font-size:16px}
+
+/* ===== التمارين ===== */
+.ex{border:1px solid var(--line); border-radius:14px; padding:16px; background:#fff}
+.ex + .ex{margin-top:12px}
+.ex .qnum{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.02em}
+.ex .qtext{font-weight:700; font-size:17px; margin:4px 0 12px}
+.opt{display:flex; align-items:flex-start; gap:10px; width:100%; text-align:right; font-family:inherit; font-size:16px;
+  background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 13px; margin-bottom:8px; cursor:pointer; color:var(--ink)}
+.opt:hover:not(:disabled){border-color:#a9cfc8; background:#fafdfc}
+.opt .mark{flex:0 0 22px; height:22px; border-radius:50%; border:2px solid #c9d8d5; display:grid; place-items:center; font-size:12px; color:var(--muted)}
+.opt.correct{border-color:#9fd8b3; background:var(--ok-soft)}
+.opt.correct .mark{border-color:var(--ok); color:var(--ok)}
+.opt.wrong{border-color:#eeb4b4; background:var(--bad-soft)}
+.opt.wrong .mark{border-color:var(--bad); color:var(--bad)}
+.opt:disabled{cursor:default}
+.why{font-size:15px; border-radius:10px; padding:10px 12px; margin-top:4px}
+.why.ok{background:var(--ok-soft); color:#14532d}
+.why.no{background:var(--bad-soft); color:#7f1d1d}
+.ex-foot{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; flex-wrap:wrap}
+.score{font-size:14px; color:var(--muted)}
+.result{text-align:center; padding:22px}
+.result .big{font-size:44px; font-weight:800; color:var(--brand-dark); line-height:1.2}
+.result p{color:var(--muted)}
+.actions{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:14px}
+
+/* ===== لوحة المدرس ===== */
+table{width:100%; border-collapse:collapse; font-size:15px}
+th,td{padding:10px 8px; border-bottom:1px solid var(--line); text-align:right}
+th{font-size:13px; color:var(--muted); font-weight:700; background:#fafcfb}
+td.num{font-family:var(--mono); direction:ltr; text-align:right}
+.tools-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+textarea{width:100%; min-height:90px; font-family:var(--mono); font-size:13px; padding:10px; border:1px solid var(--line); border-radius:10px; direction:ltr}
+.name-in{font-family:inherit; font-size:16px; padding:9px 12px; border:1px solid var(--line); border-radius:10px; width:100%; max-width:320px; background:#fff; color:var(--ink)}
+.hint{font-size:13px; color:var(--muted)}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+
+@media (max-width:520px){
+  body{font-size:16px}
+  .hero h1{font-size:22px}
+  .brand small{display:none}
+  th,td{padding:8px 4px; font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important; transition:none !important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#/">
+      <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+      <span>
+        <strong>تعلّم الحاسب</strong>
+        <small>بيئة تعلّم رقمية · المرحلة الثانوية</small>
+      </span>
+    </a>
+    <nav class="top-nav" aria-label="التنقل">
+      <a class="navlink" href="#/" data-nav="home">الدروس</a>
+      <a class="navlink" href="#/teacher" data-nav="teacher">لوحة المدرس</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap" tabindex="-1"></main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>بيئة تعلّم رقمية تعمل بدون إنترنت · التقدّم محفوظ على هذا الجهاز فقط.</p>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   تعلّم الحاسب — ملف واحد، بدون مكتبات، بدون سيرفر.
+   لتعديل الأسئلة: افتح قسم LESSONS تحت وعدّل النصوص.
+   ok: true  = الإجابة الصحيحة.  why = سبب صحتها أو خطئها.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var LESSONS = [
+    {
+      id: "vars",
+      title: "المتغيرات",
+      sub: "الصندوق اللي بنحفظ فيه القيم",
+      icon: "vars",
+      demo: "vars",
+      intro: [
+        '<p>المتغير <b>صندوق له اسم</b>، بنحفظ فيه قيمة، ونقدر نقرأها أو نغيّرها في أي وقت. الاسم بيفضل ثابت، واللي بيتغير هو القيمة اللي جواه.</p>',
+        '<div class="note">تخيّل علبة مكتوب عليها <b>score</b>، وجواها ورقة مكتوب عليها <b>10</b>. لو غيّرنا الورقة لـ 15، العلبة زي ما هي، واللي اتغير هو اللي جواها.</div>',
+        '<h2 class="sec">إزاي بنكتبه؟</h2>',
+        '<p>في أبسط صورة: <code>score = 10</code> — اسم المتغير الأول، بعده علامة يساوي، بعده القيمة. العلامة <span class="kbd">=</span> هنا معناها <b>خزّن</b>، مش معناها <b>يساوي</b> زي الرياضيات.</p>',
+        '<pre class="code"><span class="line"><span class="ln">1</span>score = 10</span><span class="line"><span class="ln">2</span>name = "أحمد"</span><span class="line"><span class="ln">3</span>is_pass = true</span></pre>',
+        '<h2 class="sec">أنواع القيم اللي بنحطها</h2>',
+        '<ul class="clean">',
+        '<li><b>عدد صحيح:</b> 10 ، 0 ، -3</li>',
+        '<li><b>عدد عشري:</b> 3.5 ، 92.25</li>',
+        '<li><b>نص:</b> &quot;أحمد&quot; — بين علامتي تنصيص</li>',
+        '<li><b>منطقي:</b> <span class="kbd">true</span> أو <span class="kbd">false</span> (صح أو خطأ)</li>',
+        '</ul>',
+        '<h2 class="sec">قواعد تسمية المتغير</h2>',
+        '<ul class="clean">',
+        '<li>يبدأ بحرف أو بعلامة <span class="kbd">_</span>، ومينفعش يبدأ برقم: <code>2score</code> غلط.</li>',
+        '<li>مينفعش يكون فيه مسافة: <code>final_score</code> أيوه، <code>final score</code> لأ.</li>',
+        '<li>مينفعش يكون كلمة محجوزة للغة زي <span class="kbd">for</span> أو <span class="kbd">if</span>.</li>',
+        '<li>خليه اسم واضح: <code>score</code> أو <code>grade</code> أفهم من <code>x</code>.</li>',
+        '</ul>',
+        '<div class="note warn"><b>خد بالك:</b> <span class="kbd">=</span> بتخزّن قيمة، و<span class="kbd">==</span> بتقارن بين قيمتين. الاتنين مش حاجة واحدة، وهنشوف الفرق في درس الشروط.</div>'
+      ].join(""),
+      questions: [
+        {
+          q: "إيه القيمة النهائية للمتغير score بعد الكود ده؟\n`score = 7`\n`score = score + 3`",
+          options: [
+            { t: "10", ok: true, why: "صح: البرنامج قرأ القيمة القديمة 7، زوّد عليها 3، وخزّن الناتج 10 في نفس المتغير." },
+            { t: "3", ok: false, why: "غلط: 3 هي القيمة اللي زوّدناها بس، مش الناتج النهائي." },
+            { t: "7", ok: false, why: "غلط: دي كانت القيمة قبل الزيادة. السطر التاني غيّرها." },
+            { t: "73", ok: false, why: "غلط: العلامة + بتجمع الأرقام، مش بتلزقهم ورا بعض." }
+          ]
+        },
+        {
+          q: "أي اسم من دول يصلح اسم لمتغير؟",
+          options: [
+            { t: "`final_score`", ok: true, why: "صح: بيبدأ بحرف، ومفيهوش مسافة، ومش كلمة محجوزة." },
+            { t: "`2score`", ok: false, why: "غلط: مينفعش يبدأ برقم." },
+            { t: "`final score`", ok: false, why: "غلط: فيه مسافة، والمسافة بتفصل بين كلمتين مش متغير واحد." },
+            { t: "`for`", ok: false, why: "غلط: for كلمة محجوزة في اللغة، ليها معنى تاني (هنشوفها في درس الحلقات)." }
+          ]
+        },
+        {
+          q: "إيه الفرق بين = و ==؟",
+          options: [
+            { t: "= بتخزّن قيمة، و == بتقارن بين قيمتين", ok: true, why: "صح: ده الفرق الأساسي، والخلط بينهم من أشهر أخطاء المبتدئين." },
+            { t: "مفيش فرق، الاتنين نفس الحاجة", ok: false, why: "غلط: الاتنين عمليتين مختلفين تماماً في البرمجة." },
+            { t: "= للمقارنة، و == للتخزين", ok: false, why: "غلط: ده العكس بالظبط." },
+            { t: "== بتطبع القيمة على الشاشة", ok: false, why: "غلط: الطباعة ليها أمر خاص بيها زي print()." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "cond",
+      title: "الشروط",
+      sub: "خلي البرنامج ياخد قرار",
+      icon: "cond",
+      demo: "cond",
+      intro: [
+        '<p>الشرط بيخلي البرنامج يختار: ينفّذ خطوة لو الكلام صح، وخطوة تانية لو الكلام غلط. من غير الشروط البرنامج بيمشي في خط واحد من غير ما يفكر.</p>',
+        '<pre class="code"><span class="line"><span class="ln">1</span>if (score &gt;= 50) {</span><span class="line"><span class="ln">2</span>   print("ناجح")</span><span class="line"><span class="ln">3</span>} else {</span><span class="line"><span class="ln">4</span>   print("راسب")</span><span class="line"><span class="ln">5</span>}</span></pre>',
+        '<p>اقرأها كده: <b>لو</b> الدرجة 50 أو أكتر <b>اطبع ناجح</b>، <b>وإلا</b> اطبع راسب.</p>',
+        '<h2 class="sec">علامات المقارنة</h2>',
+        '<ul class="clean">',
+        '<li><span class="kbd">&gt;</span> أكبر من · <span class="kbd">&lt;</span> أصغر من</li>',
+        '<li><span class="kbd">&gt;=</span> أكبر من أو يساوي · <span class="kbd">&lt;=</span> أصغر من أو يساوي</li>',
+        '<li><span class="kbd">==</span> يساوي · <span class="kbd">!=</span> لا يساوي</li>',
+        '</ul>',
+        '<h2 class="sec">شرط مركّب: و / أو</h2>',
+        '<ul class="clean">',
+        '<li><b>و (&&):</b> لازم الشرطين يتحققوا مع بعض: <code>score &gt;= 50 &amp;&amp; absence &lt;= 5</code></li>',
+        '<li><b>أو (||):</b> يكفي شرط واحد يتحقق: <code>score == 100 || absence == 0</code></li>',
+        '</ul>',
+        '<div class="note">ناتج أي شرط دايماً حاجة واحدة من اتنين: <b>صح</b> أو <b>غلط</b>. لو الناتج صح ينفّذ اللي جوه if، لو غلط ينفّذ اللي جوه else.</div>',
+        '<div class="note warn"><b>خطأ شائع:</b> كتابة <span class="kbd">=</span> جوه الشرط بدل <span class="kbd">==</span>. الأولى بتخزّن، والتانية بتقارن.</div>'
+      ].join(""),
+      questions: [
+        {
+          q: "لو score = 45، والكود:\n`if (score >= 50) { print(\"ناجح\") } else { print(\"راسب\") }`\nإيه اللي هيطلع؟",
+          options: [
+            { t: "راسب", ok: true, why: "صح: 45 مش أكبر من ولا بتساوي 50، فالشرط غلط، فنفّذنا اللي في else." },
+            { t: "ناجح", ok: false, why: "غلط: ناجح كانت هتطلع لو الدرجة 50 أو أكتر." },
+            { t: "الاتنين", ok: false, why: "غلط: الشرط بينفّذ فرع واحد بس، مش الاتنين." },
+            { t: "مفيش ناتج", ok: false, why: "غلط: else بيضمن إن فيه فرع دايماً هيتنفّذ." }
+          ]
+        },
+        {
+          q: "الشرط `score >= 50 && absence <= 5` معناه إيه؟",
+          options: [
+            { t: "لازم الدرجة 50 أو أكتر والغياب 5 أيام أو أقل، مع بعض", ok: true, why: "صح: علامة && معناها لازم الشرطين يتحققوا مع بعض." },
+            { t: "يكفي شرط واحد يتحقق", ok: false, why: "غلط: ده معنى || (أو)، مش &&." },
+            { t: "لازم الدرجة 50 أو الغياب 5", ok: false, why: "غلط: ده بيخلط بين و وأو." },
+            { t: "بينفّذ الاتنين مرة واحدة", ok: false, why: "غلط: الشرط بيدي نتيجة واحدة: صح أو غلط." }
+          ]
+        },
+        {
+          q: "عايز تتأكد إن العدد n بين 1 و10 (بما فيهم الاتنين). إيه الشرط الصح؟",
+          options: [
+            { t: "`n >= 1 && n <= 10`", ok: true, why: "صح: الشرطين مع بعض بيحصوروا العدد بين 1 و10." },
+            { t: "`n >= 1 || n <= 10`", ok: false, why: "غلط: بـ أو، أي عدد هيعدّي، حتى 500." },
+            { t: "`n > 1 && n < 10`", ok: false, why: "غلط: ده بيستبعد 1 و10 نفسهم، والطلب شاملهم." },
+            { t: "`n == 1 && n == 10`", ok: false, why: "غلط: مستحيل العدد يكون 1 و10 في نفس الوقت." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "loops",
+      title: "الحلقات",
+      sub: "كرّر الخطوات من غير ما تكتبها كل مرة",
+      icon: "loops",
+      demo: "loops",
+      intro: [
+        '<p>الحلقة بتخلي البرنامج يكرر خطوة عدد مرات، بدل ما تكتب نفس السطر عشر مرات. بدل ما تطبع الأرقام من 1 لـ 100 سطر ورا سطر، بتكتب حلقة واحدة.</p>',
+        '<pre class="code"><span class="line"><span class="ln">1</span>sum = 0</span><span class="line"><span class="ln">2</span>for (i = 1; i &lt;= 4; i++) {</span><span class="line"><span class="ln">3</span>   sum = sum + i</span><span class="line"><span class="ln">4</span>}</span><span class="line"><span class="ln">5</span>print(sum)</span></pre>',
+        '<h2 class="sec">الحلقة بتتكوّن من 3 أجزاء</h2>',
+        '<ul class="clean">',
+        '<li><b>البداية:</b> <code>i = 1</code> — العداد بيبدأ من كام.</li>',
+        '<li><b>الشرط:</b> <code>i &lt;= 4</code> — الحلقة تفضل شغالة طول ما الشرط صح.</li>',
+        '<li><b>الزيادة:</b> <code>i++</code> — معناها زوّد العداد واحد بعد كل لفة.</li>',
+        '</ul>',
+        '<p>في المثال فوق: العداد بيمشي 1 ثم 2 ثم 3 ثم 4، وفي كل لفة بيزوّد قيمة i على sum. في الآخر sum = 1+2+3+4 = 10.</p>',
+        '<h2 class="sec">وهنا while؟</h2>',
+        '<p><code>while (شرط) { ... }</code> بتكرر طول ما الشرط صح، من غير عداد إجباري. لو الشرط ما بقاش غلط في يوم من الأيام، الحلقة مبتقفش.</p>',
+        '<div class="note warn"><b>أشهر خطأ:</b> تنسى الزيادة <span class="kbd">i++</span>. ساعتها i بيفضل زي ما هو، والشرط يفضل صح للأبد، فالبرنامج يعلّق في <b>حلقة لانهائية</b>. جرّبها بنفسك في المثال تحت.</div>'
+      ].join(""),
+      questions: [
+        {
+          q: "`for (i = 1; i <= 3; i++) { print(i) }`\nالحلقة دي هتتكرر كام مرة؟",
+          options: [
+            { t: "3 مرات", ok: true, why: "صح: i بياخد 1 ثم 2 ثم 3. لما يبقى 4 الشرط بيبقى غلط، فتوقف." },
+            { t: "2 مرة", ok: false, why: "غلط: الشرط <= بيشمل 3 نفسها." },
+            { t: "4 مرات", ok: false, why: "غلط: اللفة الرابعة بتبدأ بـ i = 4 والشرط بيفشل قبل ما تتكرر." },
+            { t: "مرة واحدة", ok: false, why: "غلط: الحلقة بتلف طول ما الشرط صح، مش مرة واحدة." }
+          ]
+        },
+        {
+          q: "لو نسينا نكتب i++ جوه الحلقة، إيه اللي يحصل؟",
+          options: [
+            { t: "حلقة لانهائية، لأن i مش هيتغير والشرط هيفضل صح", ok: true, why: "صح: من غير زيادة، الشرط بيفضل صح للأبد والبرنامج بيعلّق." },
+            { t: "الحلقة هتشتغل مرة واحدة وتقف", ok: false, why: "غلط: الحلقة مش بتقف لوحدها، بتقف لما الشرط يبقى غلط." },
+            { t: "البرنامج هيطلع رسالة خطأ فوراً", ok: false, why: "غلط: الكود ده صحيح شكلاً، عشان كده الخطأ خطير — مفيش رسالة، البرنامج بس بيهنج." },
+            { t: "مفيش فرق خالص", ok: false, why: "غلط: الزيادة هي اللي بتخلي الشرط يبقى غلط في الآخر." }
+          ]
+        },
+        {
+          q: "sum = 0، وبعدين حلقة من i = 1 لـ i = 4 بتعمل `sum = sum + i`.\nالمجموع النهائي كام؟",
+          options: [
+            { t: "10", ok: true, why: "صح: 1+2+3+4 = 10." },
+            { t: "4", ok: false, why: "غلط: 4 هي آخر قيمة للعداد، مش المجموع." },
+            { t: "1", ok: false, why: "غلط: ده أول جمع بس، والحلقة بتكمل لبعد كده." },
+            { t: "0", ok: false, why: "غلط: الصفر كانت قيمة البداية قبل أي جمع." }
+          ]
+        }
+      ]
+    }
+  ];
+
+  /* أيقونات SVG صغيرة بدل الرموز التعبيرية، عشان تظهر على كل الأجهزة */
+  var ICONS = {
+    vars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 7.5v9L12 21 3 16.5v-9z"/><path d="M3 7.5 12 12l9-4.5"/><path d="M12 12v9"/></svg>',
+    cond: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5V6"/><path d="M12 6 4.5 12 12 18l7.5-6z"/><path d="M12 18v3.5"/></svg>',
+    loops: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20.5 4v4.5H16"/></svg>'
+  };
+
+  /* =================================================================
+     2) حفظ التقدّم على الجهاز (localStorage)
+     الشكل: { student: "الاسم", lessons: { vars: { seen, done, best, total, tries } } }
+     ================================================================= */
+  var KEY = "clp_v1";
+  var state = load();
+
+  function load() {
+    var base = { student: "", lessons: {} };
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return base;
+      var data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return base;
+      base.student = typeof data.student === "string" ? data.student : "";
+      base.lessons = data.lessons && typeof data.lessons === "object" ? data.lessons : {};
+      return base;
+    } catch (e) {
+      return base;
+    }
+  }
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* مساحة ممتلئة أو وضع خاص */ }
+  }
+
+  function progressOf(id) {
+    var p = state.lessons[id];
+    return p || { seen: "", done: false, best: 0, total: 3, tries: 0 };
+  }
+
+  function overallPercent() {
+    var total = 0, sum = 0;
+    LESSONS.forEach(function (l) {
+      var p = progressOf(l.id);
+      total += l.questions.length;
+      sum += p.best || 0;
+    });
+    return total ? Math.round((sum / total) * 100) : 0;
+  }
+
+  /* =================================================================
+     3) أدوات صغيرة للعرض
+     ================================================================= */
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+  /* يحوّل النص لـ HTML آمن، ويحوّل اللي بين علامتين ` إلى كود لاتيني معزول */
+  function fmt(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, "<code>$1</code>")
+      .replace(/\n/g, "<br>");
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function el(tag, cls, html) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function arDate(iso) {
+    if (!iso) return "—";
+    try {
+      return new Date(iso).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    } catch (e) { return "—"; }
+  }
+
+  /* =================================================================
+     4) الصفحات: الرئيسية / الدرس / لوحة المدرس
+     ================================================================= */
+  var main = $("#main");
+
+  function renderHome() {
+    var pct = overallPercent();
+    var name = state.student ? ("أهلاً " + esc(state.student)) : "أهلاً بيك";
+    var html = "";
+    html += '<section class="card hero">';
+    html += '<span class="pill">المرحلة الثانوية · مادة الحاسب</span>';
+    html += "<h1>" + name + "</h1>";
+    html += "<p>ثلاثة دروس قصيرة، كل درس فيه شرح ومثال تجرّبه بنفسك وتمرين بيقولك صح ولا غلط وليه.</p>";
+    html += '<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" style="margin-top:16px"><span style="width:' + pct + '%"></span></div>';
+    html += '<p style="margin:8px 0 0;font-size:14px">تقدّمك: ' + pct + "% من إجابات التمارين صح من أول مرة</p>";
+    html += '<label class="field" style="margin-top:14px;color:#d8ece8">اسمك (اختياري)<input class="name-in" id="hName" type="text" maxlength="40" placeholder="اكتب اسمك" value="' + esc(state.student) + '"></label>';
+    html += "</section>";
+
+    html += '<div class="grid">';
+    LESSONS.forEach(function (l) {
+      var p = progressOf(l.id);
+      var badge = p.done
+        ? '<span class="badge done">خلصته · ' + p.best + "/" + p.total + "</span>"
+        : (p.seen ? '<span class="badge prog">بدأته</span>' : '<span class="badge new">لسه ما بدأتش</span>');
+      html += '<a class="lesson-card" href="#/lesson/' + l.id + '">';
+      html += '<span class="ic">' + (ICONS[l.icon] || "") + "</span>";
+      html += "<h3>" + esc(l.title) + "</h3>";
+      html += "<p>" + esc(l.sub) + "</p>";
+      html += '<div class="meta">' + badge + '<span>· ' + l.questions.length + " أسئلة</span></div>";
+      html += "</a>";
+    });
+    html += "</div>";
+
+    html += '<section class="card" style="margin-top:16px">';
+    html += '<h2 class="sec" style="margin-top:0">لو انت مدرس</h2>';
+    html += '<p>افتح <a href="#/teacher">لوحة المدرس</a> تشوف تقدّم الطالب على الجهاز ده، وتصدّر النتيجة كملف.</p>';
+    html += '<p class="hint">مفيش تسجيل ولا سيرفر: البيانات محفوظة في المتصفح على نفس الجهاز بس.</p>';
+    html += "</section>";
+
+    main.innerHTML = html;
+    setNav("home");
+    document.title = "تعلّم الحاسب — الدروس";
+
+    var hn = $("#hName", main);
+    if (hn) {
+      hn.addEventListener("input", function () {
+        state.student = hn.value.trim();
+        save();
+        var h1 = $(".hero h1", main);
+        if (h1) h1.textContent = state.student ? "أهلاً " + state.student : "أهلاً بيك";
+      });
+    }
+  }
+  function renderLesson(id) {
+    var lesson = null;
+    LESSONS.forEach(function (l) { if (l.id === id) lesson = l; });
+    if (!lesson) { location.hash = "#/"; return; }
+
+    var p = progressOf(id);
+    if (!p.seen) {
+      p.seen = new Date().toISOString();
+      state.lessons[id] = p;
+      save();
+    }
+
+    var html = "";
+    html += '<nav class="crumbs"><a href="#/">الدروس</a> ← ' + esc(lesson.title) + "</nav>";
+    html += '<section class="card">';
+    html += '<div class="lesson-head"><span class="ic">' + (ICONS[lesson.icon] || "") + "</span>";
+    html += "<div><h1>" + esc(lesson.title) + "</h1><p>" + esc(lesson.sub) + "</p></div></div>";
+    html += lesson.intro;
+    html += "</section>";
+
+    html += '<h2 class="sec">جرّب بنفسك</h2>';
+    html += '<section class="card"><div id="demo"></div></section>';
+
+    html += '<h2 class="sec">تمرين</h2>';
+    html += '<section class="card" id="exercise" aria-live="polite"></section>';
+
+    html += '<div class="actions" style="margin-top:18px"><a class="btn ghost" href="#/">← رجوع للدروس</a></div>';
+
+    main.innerHTML = html;
+    setNav("home");
+    document.title = "تعلّم الحاسب — " + lesson.title;
+
+    renderDemo(lesson, $("#demo"));
+    runExercise(lesson, $("#exercise"));
+    window.scrollTo(0, 0);
+  }
+
+  /* =================================================================
+     5) التمرين: سؤال واحد في المرة، تصحيح فوري وسبب الإجابة
+     ================================================================= */
+  function runExercise(lesson, root) {
+    var total = lesson.questions.length;
+    var i = 0, score = 0, retried = false;
+
+    function draw() {
+      if (i >= total) return drawResult();
+      var q = lesson.questions[i];
+      root.innerHTML = "";
+
+      var head = el("div", "ex");
+      head.appendChild(el("div", "qnum", "السؤال " + (i + 1) + " من " + total));
+      head.appendChild(el("div", "qtext", fmt(q.q)));
+
+      var fb = el("div");
+      var next = el("div", "ex-foot");
+      var scoreEl = el("span", "score", "صح من أول مرة: " + score + " / " + total);
+      next.appendChild(scoreEl);
+
+      q.options.forEach(function (opt) {
+        var b = el("button", "opt", '<span class="mark" aria-hidden="true"></span><span>' + fmt(opt.t) + "</span>");
+        b.type = "button";
+        b.addEventListener("click", function () {
+          if (b.disabled) return;
+          b.classList.add(opt.ok ? "correct" : "wrong");
+          b.querySelector(".mark").textContent = opt.ok ? "✓" : "✗";
+          b.disabled = true;
+
+          var w = el("div", "why " + (opt.ok ? "ok" : "no"), (opt.ok ? "<b>صح. </b>" : "<b>مش صح. </b>") + esc(opt.why));
+          fb.appendChild(w);
+
+          if (opt.ok) {
+            if (!retried) score++;
+            Array.prototype.forEach.call(head.querySelectorAll(".opt"), function (o) { o.disabled = true; });
+            scoreEl.textContent = "صح من أول مرة: " + score + " / " + total;
+            var btn = el("button", "btn", i === total - 1 ? "شوف نتيجتك" : "السؤال التالي →");
+            btn.type = "button";
+            btn.addEventListener("click", function () { i++; retried = false; draw(); });
+            next.appendChild(btn);
+          } else {
+            retried = true;
+            scoreEl.textContent = "جرّب تاني: فيه إجابة تانية صح";
+          }
+        });
+        head.appendChild(b);
+      });
+
+      head.appendChild(fb);
+      head.appendChild(next);
+      root.appendChild(head);
+    }
+
+    function drawResult() {
+      var p = progressOf(lesson.id);
+      var prevBest = p.best || 0;
+      p.best = Math.max(prevBest, score);
+      p.total = total;
+      p.done = true;
+      p.tries = (p.tries || 0) + 1;
+      state.lessons[lesson.id] = p;
+      save();
+
+      var pct = Math.round((score / total) * 100);
+      var msg = score === total ? "ممتاز، كل الإجابات صح من أول مرة." :
+                score >= Math.ceil(total * 0.66) ? "كويس، راجع اللي غلطت فيه وحاول تاني." :
+                "محتاج تراجع الدرس تاني، وبعدها أعد التمرين.";
+
+      root.innerHTML = "";
+      var box = el("div", "result");
+      box.innerHTML =
+        '<div class="big">' + score + " / " + total + "</div>" +
+        "<p>" + esc(msg) + "</p>" +
+        '<div class="bar" style="max-width:320px;margin:10px auto"><span style="width:' + pct + '%"></span></div>' +
+        '<p class="hint">أفضل نتيجة محفوظة: ' + p.best + " / " + total + "</p>" +
+        '<div class="actions">' +
+          '<button class="btn" id="again" type="button">أعد التمرين</button>' +
+          '<a class="btn ghost" href="#/">الدروس التانية</a>' +
+          '<a class="btn ghost" href="#/teacher">لوحة المدرس</a>' +
+        "</div>";
+      root.appendChild(box);
+      $("#again", box).addEventListener("click", function () {
+        i = 0; score = 0; retried = false; draw();
+      });
+    }
+
+    draw();
+  }
+
+  /* =================================================================
+     6) الأمثلة التفاعلية
+     ================================================================= */
+  function renderDemo(lesson, root) {
+    if (lesson.demo === "vars") demoVars(root);
+    else if (lesson.demo === "cond") demoCond(root);
+    else demoLoops(root);
+  }
+
+  /* --- مثال المتغيرات: تنفيذ الكود خطوة بخطوة --- */
+  function demoVars(root) {
+    var steps = [
+      { code: "score = 10", note: "خزّنّا الرقم 10 في المتغير اللي اسمه score.", val: 10, out: "" },
+      { code: "score = score + 5", note: "البرنامج قرأ القيمة القديمة (10)، زوّد عليها 5، وخزّن الناتج في نفس المتغير.", val: 15, out: "" },
+      { code: "print(score)", note: "الطباعة بتعرض القيمة اللي في المتغير في اللحظة دي.", val: 15, out: "15" }
+    ];
+    var idx = -1;
+
+    root.innerHTML =
+      '<pre class="code" id="vcode">' + steps.map(function (s, k) {
+        return '<span class="line" data-k="' + k + '"><span class="ln">' + (k + 1) + "</span>" + esc(s.code) + "</span>";
+      }).join("") + "</pre>" +
+      '<div class="boxes"><div class="varbox"><b>اسم المتغير</b><span style="font-size:17px;color:#5d7370">score</span></div>' +
+      '<div class="varbox" id="vbox"><b>القيمة جواه</b><span id="vval">—</span></div></div>' +
+      '<div class="out" id="vout" aria-live="polite"></div>' +
+      '<div class="demotext" id="vnote">اضغط «نفّذ سطر» عشان تشوف الكود بيتنفّذ سطر ورا سطر.</div>' +
+      '<div class="demo-controls"><button class="btn" id="vnext" type="button">نفّذ سطر</button>' +
+      '<button class="btn ghost" id="vreset" type="button">من الأول</button></div>';
+
+    var code = $("#vcode", root), val = $("#vval", root), out = $("#vout", root), note = $("#vnote", root);
+    var box = $("#vbox", root), next = $("#vnext", root);
+
+    function paint() {
+      Array.prototype.forEach.call(code.querySelectorAll(".line"), function (ln) {
+        ln.classList.toggle("hl", Number(ln.dataset.k) === idx);
+      });
+      if (idx < 0) { val.textContent = "—"; out.textContent = ""; return; }
+      var s = steps[idx];
+      val.textContent = s.val;
+      out.textContent = s.out;
+      note.textContent = s.note;
+      box.classList.remove("flash");
+      void box.offsetWidth;
+      box.classList.add("flash");
+    }
+
+    next.addEventListener("click", function () {
+      if (idx < steps.length - 1) { idx++; paint(); }
+      if (idx === steps.length - 1) { next.disabled = true; next.textContent = "خلص الكود"; }
+    });
+    $("#vreset", root).addEventListener("click", function () {
+      idx = -1; next.disabled = false; next.textContent = "نفّذ سطر";
+      note.textContent = "اضغط «نفّذ سطر» عشان تشوف الكود بيتنفّذ سطر ورا سطر.";
+      paint();
+    });
+    paint();
+  }
+
+  /* --- مثال الشروط: غيّر الأرقام وشوف القرار بيتغير إزاي --- */
+  function demoCond(root) {
+    root.innerHTML =
+      '<div class="cond-row">' +
+        '<label class="field">الدرجة<input id="cScore" type="number" value="72" min="0" max="100" inputmode="numeric"></label>' +
+        '<label class="field">أيام الغياب<input id="cAbs" type="number" value="3" min="0" max="60" inputmode="numeric"></label>' +
+      "</div>" +
+      '<pre class="code" id="ccode">' +
+        '<span class="line" data-l="1"><span class="ln">1</span>if (score &gt;= 50 &amp;&amp; absence &lt;= 5) {</span>' +
+        '<span class="line" data-l="2"><span class="ln">2</span>   print("ناجح")</span>' +
+        '<span class="line" data-l="3"><span class="ln">3</span>} else {</span>' +
+        '<span class="line" data-l="4"><span class="ln">4</span>   print("راسب")</span>' +
+        '<span class="line" data-l="5"><span class="ln">5</span>}</span>' +
+      "</pre>" +
+      '<div style="margin-top:12px" id="cchips" aria-live="polite"></div>' +
+      '<div class="out" id="cout"></div>' +
+      '<div class="demotext" id="cnote"></div>';
+
+    var scoreIn = $("#cScore", root), absIn = $("#cAbs", root);
+    var chips = $("#cchips", root), out = $("#cout", root), note = $("#cnote", root), code = $("#ccode", root);
+
+    function update() {
+      var score = Number(scoreIn.value || 0);
+      var abs = Number(absIn.value || 0);
+      var c1 = score >= 50;
+      var c2 = abs <= 5;
+      var pass = c1 && c2;
+
+      chips.innerHTML =
+        '<span class="chip ' + (c1 ? "t" : "f") + '"><code>score &gt;= 50</code>: ' + (c1 ? "صح" : "غلط") + "</span> " +
+        '<span class="chip ' + (c2 ? "t" : "f") + '"><code>absence &lt;= 5</code> → ' + (c2 ? "صح" : "غلط") + "</span> " +
+        '<span class="chip ' + (pass ? "t" : "f") + '">الشرطين مع بعض (&amp;&amp;): ' + (pass ? "صح" : "غلط") + "</span>";
+
+      Array.prototype.forEach.call(code.querySelectorAll(".line"), function (ln) {
+        var n = Number(ln.dataset.l);
+        ln.classList.remove("hl");
+        if (pass && (n === 1 || n === 2)) ln.classList.add("hl");
+        if (!pass && (n === 3 || n === 4)) ln.classList.add("hl");
+      });
+
+      out.textContent = pass ? "ناجح" : "راسب";
+      note.textContent = pass
+        ? "الشرطين اتحققوا، فالبرنامج دخل جوه if ونفّذ سطر 2."
+        : "شرط واحد على الأقل غلط، فالبرنامج ساب if ودخل else ونفّذ سطر 4. جرّب تخلي الغياب 6 وشوف الفرق.";
+    }
+
+    scoreIn.addEventListener("input", update);
+    absIn.addEventListener("input", update);
+    update();
+  }
+
+  /* --- مثال الحلقات: شوف العداد والمجموع بيتغيروا في كل لفة --- */
+  function demoLoops(root) {
+    var n = 4;
+    var states = [{ line: 1, i: "—", sum: 0, out: "", note: "بنبدأ المجموع من صفر." }];
+    var run = 0;
+    for (var k = 1; k <= n; k++) {
+      run += k;
+      states.push({ line: 3, i: k, sum: run, out: "", note: "اللفة " + k + ": i بقى " + k + "، فالمجموع زاد " + k + " وبقى " + run + "." });
+    }
+    states.push({ line: 5, i: n + 1, sum: run, out: String(run), note: "لما i بقى " + (n + 1) + "، الشرط بقى غلط، فالحلقة وقفت وطبعنا المجموع." });
+
+    var idx = 0;
+    root.innerHTML =
+      '<pre class="code" id="lcode">' +
+        '<span class="line" data-l="1"><span class="ln">1</span>sum = 0</span>' +
+        '<span class="line" data-l="2"><span class="ln">2</span>for (i = 1; i &lt;= 4; i++) {</span>' +
+        '<span class="line" data-l="3"><span class="ln">3</span>   sum = sum + i</span>' +
+        '<span class="line" data-l="4"><span class="ln">4</span>}</span>' +
+        '<span class="line" data-l="5"><span class="ln">5</span>print(sum)</span>' +
+      "</pre>" +
+      '<div class="loopgrid"><span class="pill-val">i = <b id="li">—</b></span><span class="pill-val">sum = <b id="lsum">0</b></span>' +
+      '<span class="pill-val">لفة رقم <b id="lround">0</b></span></div>' +
+      '<div class="out" id="lout" aria-live="polite"></div>' +
+      '<div class="demotext" id="lnote">اضغط «لفة واحدة» عشان تشوف الحلقة بتعمل إيه في كل تكرار.</div>' +
+      '<div class="demo-controls"><button class="btn" id="lstep" type="button">لفة واحدة</button>' +
+      '<button class="btn ghost" id="lreset" type="button">من الأول</button></div>' +
+      '<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">' +
+      '<h3 style="font-size:16px;margin:0 0 6px">جرّب حلقة من غير زيادة <code>i++</code></h3>' +
+      '<p class="hint" style="margin:0 0 8px">لو العداد ما زادش، الشرط بيفضل صح والبرنامج بيلف للأبد. شوف بنفسك:</p>' +
+      '<div class="loopgrid"><span class="pill-val">العداد = <b id="inf">0</b></span>' +
+      '<button class="btn ghost sm" id="infrun" type="button">شغّلها</button>' +
+      '<span id="infmsg" style="font-size:14px;color:var(--accent);font-weight:700"></span></div>';
+
+    var code = $("#lcode", root), li = $("#li", root), lsum = $("#lsum", root),
+        lround = $("#lround", root), lout = $("#lout", root), lnote = $("#lnote", root), step = $("#lstep", root);
+
+    function paint() {
+      var s = states[idx];
+      li.textContent = s.i;
+      lsum.textContent = s.sum;
+      lround.textContent = Math.min(idx, n);
+      lout.textContent = s.out;
+      lnote.textContent = s.note;
+      Array.prototype.forEach.call(code.querySelectorAll(".line"), function (ln) {
+        ln.classList.toggle("hl", Number(ln.dataset.l) === s.line);
+      });
+      step.disabled = idx >= states.length - 1;
+      step.textContent = idx >= states.length - 1 ? "خلصت الحلقة" : "لفة واحدة";
+    }
+
+    step.addEventListener("click", function () { if (idx < states.length - 1) { idx++; paint(); } });
+    $("#lreset", root).addEventListener("click", function () { idx = 0; paint(); });
+
+    /* محاكاة الحلقة اللانهائية: العداد بيفضل يزيد والشرط ما بيوقفش */
+    var inf = $("#inf", root), infmsg = $("#infmsg", root), timer = null;
+    $("#infrun", root).addEventListener("click", function () {
+      if (timer) return;
+      var c = 0;
+      infmsg.textContent = "";
+      inf.textContent = "0";
+      timer = setInterval(function () {
+        c++;
+        inf.textContent = String(c);
+        if (c >= 12) {
+          clearInterval(timer);
+          timer = null;
+          infmsg.textContent = "الحلقة مش هتقف لوحدها: البرنامج بيعلّق.";
+        }
+      }, 160);
+    });
+
+    paint();
+  }
+
+  /* =================================================================
+     7) لوحة المدرس
+     ================================================================= */
+  function renderTeacher() {
+    var pct = overallPercent();
+    var html = "";
+    html += '<nav class="crumbs"><a href="#/">الدروس</a> ← لوحة المدرس</nav>';
+    html += '<section class="card">';
+    html += "<h1>لوحة المدرس</h1>";
+    html += '<p class="hint">الأرقام دي من التقدّم المحفوظ في المتصفح على الجهاز ده. لو كل طالب على جهاز مختلف، كل واحد يصدّر ملفه وتبعته للمدرس.</p>';
+    html += '<label class="field" style="margin-top:6px">اسم الطالب (اختياري)<input class="name-in" id="tName" type="text" placeholder="اكتب الاسم" value="' + esc(state.student) + '"></label>';
+    html += "</section>";
+
+    html += '<section class="card">';
+    html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">';
+    html += "<h2 style=\"margin:0;font-size:19px\">ملخص التقدّم</h2>";
+    html += '<span class="badge ' + (pct >= 70 ? "done" : "prog") + '">' + pct + "% من الإجابات صح من أول مرة</span>";
+    html += "</div>";
+    html += '<div class="bar" style="margin:12px 0 18px"><span style="width:' + pct + '%"></span></div>';
+
+    html += '<div style="overflow-x:auto"><table><thead><tr><th>الدرس</th><th>الحالة</th><th>صح من أول مرة</th><th>النسبة</th><th>المحاولات</th><th>آخر زيارة</th></tr></thead><tbody>';
+    LESSONS.forEach(function (l) {
+      var p = progressOf(l.id);
+      var status = p.done ? '<span class="badge done">خلص</span>' : (p.seen ? '<span class="badge prog">بدأ</span>' : '<span class="badge new">ما بدأش</span>');
+      html += "<tr>";
+      html += "<td>" + esc(l.title) + "</td>";
+      html += "<td>" + status + "</td>";
+      html += '<td class="num">' + (p.done ? p.best + " / " + l.questions.length : "—") + "</td>";
+      html += '<td class="num">' + (p.done ? Math.round((p.best / l.questions.length) * 100) + "%" : "—") + "</td>";
+      html += '<td class="num">' + (p.tries || 0) + "</td>";
+      html += '<td class="num">' + arDate(p.seen) + "</td>";
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+    html += '<div class="tools-row">';
+    html += '<button class="btn" id="tExport" type="button">تصدير النتيجة (ملف)</button>';
+    html += '<button class="btn ghost" id="tPrint" type="button">طباعة</button>';
+    html += '<button class="btn ghost" id="tReset" type="button">تصفير تقدّم الجهاز ده</button>';
+    html += "</div>";
+    html += "</section>";
+
+    html += '<section class="card">';
+    html += '<h2 style="margin:0 0 6px;font-size:19px">استيراد نتيجة طالب</h2>';
+    html += '<p class="hint">الصق هنا محتوى ملف النتيجة اللي الطالب صدّره، واضغط «استيراد».</p>';
+    html += '<textarea id="tImport" placeholder=\'{"student":"...","lessons":{...}}\'></textarea>';
+    html += '<div class="tools-row"><button class="btn" id="tImportBtn" type="button">استيراد</button><span id="tMsg" class="hint"></span></div>';
+    html += "</section>";
+
+    main.innerHTML = html;
+    setNav("teacher");
+    document.title = "تعلّم الحاسب — لوحة المدرس";
+
+    var nameIn = $("#tName", main);
+    nameIn.addEventListener("input", function () {
+      state.student = nameIn.value.trim();
+      save();
+    });
+
+    $("#tExport", main).addEventListener("click", exportResults);
+    $("#tPrint", main).addEventListener("click", function () { window.print(); });
+
+    $("#tReset", main).addEventListener("click", function () {
+      if (!confirm("هل تريد تصفير كل التقدّم على الجهاز ده؟ الخطوة دي مش بترجع.")) return;
+      state = { student: state.student, lessons: {} };
+      save();
+      renderTeacher();
+    });
+
+    $("#tImportBtn", main).addEventListener("click", function () {
+      var msg = $("#tMsg", main);
+      try {
+        var data = JSON.parse($("#tImport", main).value);
+        if (!data || typeof data !== "object" || typeof data.lessons !== "object") throw new Error("bad");
+        var merged = { student: data.student || state.student || "", lessons: state.lessons || {} };
+        LESSONS.forEach(function (l) {
+          var p = data.lessons[l.id];
+          if (!p) return;
+          merged.lessons[l.id] = {
+            seen: p.seen || new Date().toISOString(),
+            done: !!p.done,
+            best: Math.max(0, Math.min(Number(p.best) || 0, l.questions.length)),
+            total: l.questions.length,
+            tries: Math.max(0, Number(p.tries) || 0)
+          };
+        });
+        state = merged;
+        save();
+        renderTeacher();
+        $("#tMsg", main).textContent = "تم الاستيراد.";
+      } catch (e) {
+        msg.textContent = "الملف مش صالح. تأكد إنك لصقت محتوى ملف النتيجة كامل.";
+      }
+    });
+  }
+
+  function exportResults() {
+    var data = { student: state.student || "", exported: new Date().toISOString(), lessons: {} };
+    LESSONS.forEach(function (l) {
+      var p = progressOf(l.id);
+      data.lessons[l.id] = { title: l.title, done: !!p.done, best: p.best || 0, total: l.questions.length, tries: p.tries || 0, seen: p.seen || "" };
+    });
+    var name = (state.student ? state.student.replace(/\s+/g, "-") : "student") + "-results.json";
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  /* =================================================================
+     8) التوجيه بين الصفحات (بدون سيرفر: بيعتمد على الجزء اللي بعد #)
+     ================================================================= */
+  function setNav(key) {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-nav]"), function (a) {
+      a.classList.toggle("active", a.dataset.nav === key);
+    });
+  }
+
+  function route() {
+    var h = (location.hash || "#/").replace(/^#/, "");
+    if (h.indexOf("/lesson/") === 0) renderLesson(h.slice("/lesson/".length));
+    else if (h === "/teacher") renderTeacher();
+    else renderHome();
+  }
+
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+</body>
+</html>
