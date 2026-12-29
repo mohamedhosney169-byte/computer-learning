@@ -472,7 +472,7 @@ textarea{width:100%; min-height:90px; font-family:var(--mono); font-size:13px; p
     LESSONS.forEach(function (l) {
       var p = progressOf(l.id);
       var badge = p.done
-        ? '<span class="badge done">خلصته · ' + p.best + "/" + p.total + "</span>"
+        ? '<span class="badge done">خلصته · ' + p.best + " من " + p.total + "</span>"
         : (p.seen ? '<span class="badge prog">بدأته</span>' : '<span class="badge new">لسه ما بدأتش</span>');
       html += '<a class="lesson-card" href="#/lesson/' + l.id + '">';
       html += '<span class="ic">' + (ICONS[l.icon] || "") + "</span>";
@@ -558,7 +558,7 @@ textarea{width:100%; min-height:90px; font-family:var(--mono); font-size:13px; p
 
       var fb = el("div");
       var next = el("div", "ex-foot");
-      var scoreEl = el("span", "score", "صح من أول مرة: " + score + " / " + total);
+      var scoreEl = el("span", "score", "صح من أول مرة: " + score + " من " + total);
       next.appendChild(scoreEl);
 
       q.options.forEach(function (opt) {
@@ -570,13 +570,14 @@ textarea{width:100%; min-height:90px; font-family:var(--mono); font-size:13px; p
           b.querySelector(".mark").textContent = opt.ok ? "✓" : "✗";
           b.disabled = true;
 
-          var w = el("div", "why " + (opt.ok ? "ok" : "no"), (opt.ok ? "<b>صح. </b>" : "<b>مش صح. </b>") + esc(opt.why));
+          var whyText = String(opt.why).replace(/^(صح|غلط)\s*:\s*/, "");
+          var w = el("div", "why " + (opt.ok ? "ok" : "no"), (opt.ok ? "<b>صح. </b>" : "<b>مش صح. </b>") + esc(whyText));
           fb.appendChild(w);
 
           if (opt.ok) {
             if (!retried) score++;
             Array.prototype.forEach.call(head.querySelectorAll(".opt"), function (o) { o.disabled = true; });
-            scoreEl.textContent = "صح من أول مرة: " + score + " / " + total;
+            scoreEl.textContent = "صح من أول مرة: " + score + " من " + total;
             var btn = el("button", "btn", i === total - 1 ? "شوف نتيجتك" : "السؤال التالي →");
             btn.type = "button";
             btn.addEventListener("click", function () { i++; retried = false; draw(); });
@@ -615,7 +616,7 @@ textarea{width:100%; min-height:90px; font-family:var(--mono); font-size:13px; p
         '<div class="big">' + score + " / " + total + "</div>" +
         "<p>" + esc(msg) + "</p>" +
         '<div class="bar" style="max-width:320px;margin:10px auto"><span style="width:' + pct + '%"></span></div>' +
-        '<p class="hint">أفضل نتيجة محفوظة: ' + p.best + " / " + total + "</p>" +
+        '<p class="hint">أفضل نتيجة محفوظة: ' + p.best + " من " + total + "</p>" +
         '<div class="actions">' +
           '<button class="btn" id="again" type="button">أعد التمرين</button>' +
           '<a class="btn ghost" href="#/">الدروس التانية</a>' +
@@ -840,7 +841,7 @@ textarea{width:100%; min-height:90px; font-family:var(--mono); font-size:13px; p
       html += "<tr>";
       html += "<td>" + esc(l.title) + "</td>";
       html += "<td>" + status + "</td>";
-      html += '<td class="num">' + (p.done ? p.best + " / " + l.questions.length : "—") + "</td>";
+      html += '<td class="num">' + (p.done ? p.best + " من " + l.questions.length : "—") + "</td>";
       html += '<td class="num">' + (p.done ? Math.round((p.best / l.questions.length) * 100) + "%" : "—") + "</td>";
       html += '<td class="num">' + (p.tries || 0) + "</td>";
       html += '<td class="num">' + arDate(p.seen) + "</td>";
